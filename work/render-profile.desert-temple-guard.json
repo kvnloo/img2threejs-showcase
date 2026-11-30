@@ -1,0 +1,4 @@
+{
+  "camera": { "target": [0, 0.98, 0], "position": [0, 0.98, 4.4], "fovDegrees": 30 },
+  "note": "locked review camera for desert-temple-guard and its R1 baseline (same orbit)"
+}

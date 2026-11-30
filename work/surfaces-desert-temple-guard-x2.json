@@ -1,0 +1,31 @@
+{
+ "level": "-x2",
+ "nodes": [
+  {
+   "node": 0,
+   "region": "single-region-merged-asset",
+   "material": null,
+   "cellMillimetres": 8,
+   "vertexCount": 161177,
+   "origin": [
+    -0.6302579426765442,
+    -1.0385008835792542,
+    -0.3179913246631622
+   ],
+   "dims": [
+    153,
+    255,
+    79
+   ],
+   "bytes": {
+    "cells": 164622,
+    "offsets": 483531,
+    "colours": 483531,
+    "edges": 322354,
+    "exceptions": 1
+   },
+   "exceptionQuads": 0,
+   "backwardsSteps": 0
+  }
+ ]
+}

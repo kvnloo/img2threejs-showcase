@@ -123,6 +123,103 @@ const REPO = 'https://github.com/img2threejs/img2threejs-showcase/blob/main';
 
 const authored: CatalogEntry[] = [
   {
+    id: 'desert-temple-guard',
+    updatedAt: '2026-11-26',
+    title: 'Desert Temple Guard — GLB-mediated Character',
+    subjectClass: 'character',
+    turntable: true,
+    blurb:
+      'Rebuilt the way the gallery characters were: four inferred plates (back, both profiles, 3/4) were '
+      + 'generated from one locked front design, a multi-view Hunyuan3D-2mv GLB was generated from them as a '
+      + 'measurement instrument, and its point cloud was splatted to a signed distance field and contoured '
+      + 'with Surface Nets at a 4 mm cell -- 698,670 vertices embedded as TypeScript, nothing fetched. '
+      + 'Colour is projected from the original reference images; roughness is authored per material class. '
+      + 'The plates and the GLB are generative inferences, not measurements of a real object.',
+    referenceImage: `${BASE}references/desert-temple-guard/reference.png`,
+    referenceKind: 'model',
+    sourcePath: 'src/demos/desert-temple-guard/createDesertTempleGuardModel.ts',
+    sourceUrl: `${REPO}/src/demos/desert-temple-guard/createDesertTempleGuardModel.ts`,
+    generatedWith: 'img2threejs 2.0.1 · glb_character_pipeline (SDF splat + Surface Nets) · code-only',
+    author: 'Hermes (local build for kvnloo)',
+    authorUrl: 'https://github.com/kvnloo',
+    status: 'final',
+    cameraPosition: [0, 1.0, 4.4],
+    cameraTarget: [0, 0.98, 0],
+    cameraFov: 30,
+    accent: '#c58a52',
+    backgroundGradient: { inner: '#d6c4b0', outer: '#a8937e' },
+    exposure: 1.0,
+    environmentIntensity: 0.55,
+    toneMapping: 'aces',
+    loadRuntime: async () => {
+      const m = await import('./desert-temple-guard/createDesertTempleGuardModel');
+      const wantGlb = import.meta.env.DEV && /[?&]glbref=1/.test(window.location.search + window.location.hash);
+      // Dev-only measurement view (?glbref=1): the GLB instrument under the same camera and lights.
+      const glbRef = wantGlb
+        ? (await (globalThis as unknown as { __desertTempleGuardGlbReview: () => Promise<
+            typeof import('./desert-temple-guard-review/glbReference')> }).__desertTempleGuardGlbReview())
+            .createGlbReferenceHolder()
+        : null;
+      return {
+        prewarm: async () => {
+          if (glbRef) await glbRef.ready;
+          else await m.prewarmDesertTempleGuard();
+        },
+        installLights: (scene) => { scene.add(m.createDesertTempleGuardLookDevLights()); },
+        build: (scene) => {
+          if (glbRef) {
+            scene.add(glbRef.group);
+            return glbRef.group;
+          }
+          const group = m.createDesertTempleGuardModel({ castShadow: true, receiveShadow: true });
+          scene.add(group);
+          return group;
+        },
+      };
+    },
+  },
+  {
+    id: 'desert-temple-guard-r1',
+    updatedAt: '2026-11-26',
+    title: 'Desert Temple Guard — R1 primitive-route baseline',
+    subjectClass: 'character',
+    turntable: true,
+    blurb:
+      'The earlier single-image primitive-route build (standard-prompts/build.md, blockout to material, two '
+      + 'corrections each), re-rendered here under the SAME look-dev light rig as the GLB-mediated build so '
+      + 'the two can be compared fairly.',
+    referenceImage: `${BASE}references/desert-temple-guard/reference.png`,
+    referenceKind: 'image',
+    sourcePath: 'src/demos/desert-temple-guard-r1/createTempleGuardModel.ts',
+    sourceUrl: `${REPO}/src/demos/desert-temple-guard-r1/createTempleGuardModel.ts`,
+    generatedWith: 'img2threejs · single-image primitive route (R1)',
+    author: 'Hermes (local build for kvnloo)',
+    authorUrl: 'https://github.com/kvnloo',
+    status: 'final',
+    cameraPosition: [0, 0.92, 4.1],
+    cameraTarget: [0, 0.9, 0],
+    cameraFov: 30,
+    accent: '#c58a52',
+    backgroundGradient: { inner: '#d6c4b0', outer: '#a8937e' },
+    exposure: 1.0,
+    environmentIntensity: 0.55,
+    toneMapping: 'aces',
+    loadRuntime: async () => {
+      const [{ createTempleGuardModel }, { createDesertTempleGuardLookDevLights }] = await Promise.all([
+        import('./desert-temple-guard-r1/createTempleGuardModel'),
+        import('./desert-temple-guard/createDesertTempleGuardModel'),
+      ]);
+      return {
+        installLights: (scene) => { scene.add(createDesertTempleGuardLookDevLights()); },
+        build: (scene) => {
+          const group = createTempleGuardModel();
+          scene.add(group);
+          return group;
+        },
+      };
+    },
+  },
+  {
     id: 'tropical-island',
     updatedAt: '2026-10-06',
     title: 'Tropical Island — Code-only Diorama',
@@ -1792,4 +1889,14 @@ export function loadDemo(id: string): Promise<DemoEntry | undefined> {
     });
   runtimeLoads.set(id, retryable);
   return retryable;
+}
+
+/**
+ * DEV-ONLY: the desert-temple-guard GLB measurement view (`?glbref=1` under `vite dev`). Registered
+ * after the catalog, outside every entry and the catalog prefix, so no exhibit's source graph or source
+ * archive reaches GLTFLoader; it does not exist in production builds.
+ */
+if (import.meta.env.DEV) {
+  (globalThis as unknown as { __desertTempleGuardGlbReview: unknown }).__desertTempleGuardGlbReview =
+    () => import('./desert-temple-guard-review/glbReference');
 }
