@@ -1,0 +1,17 @@
+who: Kevin (kvnloo) — owner decides whether any of this is committed; the task forbade committing/pushing upstream.
+why dirty: local-only desert-temple-guard GLB-mediated demo build (2026-11-26), served for review.
+what:
+  M  src/demos/registry.ts            (+ desert-temple-guard, desert-temple-guard-r1 entries, dev-only glbref hook)
+  ?? src/demos/desert-temple-guard/    (factory, codec, generated surfaceData*.ts, crossSections.ts, analysis.md)
+  ?? src/demos/desert-temple-guard-r1/ (copy of old R1 primitive baseline for a same-lights comparison)
+  ?? src/demos/desert-temple-guard-review/glbReference.ts (dev-only GLB instrument view)
+  ?? public/references/desert-temple-guard/reference.png
+  ?? vite.serve-8843.config.ts         (LOCAL ONLY: preview allowedHosts for the tailnet; do not commit)
+  ?? work/                              (pipeline intermediates + render profile; not for commit)
+running: vite preview --config vite.serve-8843.config.ts on *:8843 (persistent), serving
+  http://studio.taila30dc.ts.net:8843/#/demo/desert-temple-guard
+moved aside (restore before any re-splat): /Users/kvn/workspace/sandbox/tek/work/desert-guard-20261126/i2t-glb/moved-away/
+  -> public/head-desert-temple-guard/ and public/mesh/desert-temple-guard-baseline.glb (symlink)
+report: /Users/kvn/workspace/sandbox/tek/work/desert-guard-20261126/i2t-glb/REPORT.md
+next: if accepted, commit the demo dirs + registry change only (not vite.serve-8843.config.ts, work/);
+  if rejected, `git checkout src/demos/registry.ts` and remove the untracked paths above, then stop the preview.
